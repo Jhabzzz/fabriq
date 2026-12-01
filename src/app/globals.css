@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* FABRIQ tokens. Primary: Soft Sage, Obsidian, Cotton Cream. Supporting: denim, stone, terracotta. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --cream: light-dark(#F7F5EF, #121514);
+  --paper: light-dark(#FFFFFF, #1B1F1E);
+  --ink: light-dark(#171A19, #EEF0EC);
+  --soft: light-dark(#5B625F, #A4ABA7);
+  --line: light-dark(#E4E1D8, #2C3230);
+  --sage: #B8C9B0;
+  --sage-deep: light-dark(#5E7A55, #B8C9B0);
+  --denim: light-dark(#3F5B7D, #8FA9C9);
+  --stone: light-dark(#D9D2C3, #3A3631);
+  --terra: light-dark(#B2543A, #E89A82);
+  --ok: light-dark(#3D6B35, #A9D29E);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-denim: var(--denim);
+  --color-stone: var(--stone);
+  --color-terra: var(--terra);
+  --color-ok: var(--ok);
+  --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+body { background: var(--cream); color: var(--ink); font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--sage-deep); outline-offset: 2px; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.drum-spin { animation: drum 1.1s cubic-bezier(.4,.1,.3,1); transform-origin: 160px 160px; }
+@keyframes drum { to { transform: rotate(720deg); } }
+.drop-in { animation: drop .45s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes drop { from { transform: translateY(-40px) scale(.6); opacity: 0; } }
+.fade-up { animation: fadeup .5s ease both; }
+@keyframes fadeup { from { transform: translateY(12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .drum-spin, .drop-in, .fade-up { animation: none; } }
