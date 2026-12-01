@@ -1,12 +1,14 @@
 "use client";
 import { useMemo, useState } from "react";
 import { GARMENTS, GarmentType, Color, COLOR_LABELS, TEMP_RANGE } from "@/lib/engine/garments";
-import { planLoad, findConflicts, describe, cycleName, LoadItem, LoadPlan, WashGroup } from "@/lib/engine/planLoad";
+import { planLoad, findConflicts, describe, cycleName, LoadItem, LoadPlan, WashGroup, Conflict } from "@/lib/engine/planLoad";
 import { Drum, SWATCH } from "@/components/Drum";
 import { Wordmark } from "@/components/Logo";
 
 const COLORS = Object.keys(COLOR_LABELS) as Color[];
-const TYPES = Object.keys(GARMENTS) as GarmentType[];
+// Everyday items first; the rest sit behind "More clothes" so the list stays short.
+const COMMON: GarmentType[] = ["tee", "graphicTee", "hoodie", "sweatpants", "jeans", "activewear", "towel", "socks"];
+const MORE = (Object.keys(GARMENTS) as GarmentType[]).filter(t => !COMMON.includes(t));
 const SAMPLE: Omit<LoadItem, "id">[] = [
   { type: "graphicTee", color: "white" }, { type: "graphicTee", color: "dark" }, { type: "hoodie", color: "dark" },
   { type: "jeans", color: "denim", isNew: true }, { type: "activewear", color: "dark" }, { type: "socks", color: "white" }, { type: "towel", color: "white" },
@@ -15,7 +17,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export default function Home() {
   const [items, setItems] = useState<LoadItem[]>([]);
-  const [color, setColor] = useState<Color>("dark");
+  const [showMore, setShowMore] = useState(false);
   const [isNew, setIsNew] = useState(false);
   const [plan, setPlan] = useState<LoadPlan | null>(null);
   const [spinning, setSpinning] = useState(false);
@@ -26,7 +28,7 @@ export default function Home() {
   const byId = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
 
   const change = (next: LoadItem[]) => { setItems(next); setPlan(null); };
-  const add = (type: GarmentType) => { change([...items, { id: `i${seq}`, type, color, isNew: isNew || undefined }]); setSeq(seq + 1); };
+  const add = (type: GarmentType, color: Color) => { change([...items, { id: `i${seq}`, type, color, isNew: isNew || undefined }]); setSeq(seq + 1); };
   const remove = (id: string) => change(items.filter(i => i.id !== id));
   const loadSample = () => { change(SAMPLE.map((s, n) => ({ ...s, id: `s${seq + n}` }))); setSeq(seq + SAMPLE.length); };
   const analyze = () => {
@@ -36,7 +38,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-dvh">
+    <main className="min-h-dvh pb-20 lg:pb-0">
       <header className="mx-auto flex max-w-[1240px] items-center justify-between px-[max(5vw,16px)] py-5">
         <Wordmark />
         <span className="text-sm text-soft">Smart Load Planner · preview</span>
@@ -48,32 +50,29 @@ export default function Home() {
           <p className="mt-3 max-w-[56ch] text-[17px] text-soft">Add everything in your pile. FABRIQ works out what can share a machine, what needs its own load, and the exact settings for each, with the reason behind every one.</p>
 
           <div className="mt-7">
-            <p className="mb-2 text-sm font-semibold text-soft">1 · Pick a colour</p>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Colour">
-              {COLORS.map(c => (
-                <button key={c} role="radio" aria-checked={color === c} onClick={() => setColor(c)}
-                  className={`flex min-h-11 items-center gap-2 rounded-full border-[1.5px] px-4 text-[15px] font-semibold transition ${color === c ? "border-ink bg-ink text-cream" : "border-line bg-paper"}`}>
-                  <span className="h-4 w-4 rounded-full border" style={{ background: SWATCH[c].fill, borderColor: SWATCH[c].stroke }} />
-                  {COLOR_LABELS[c]}
-                </button>
+            <p className="mb-1 text-sm font-semibold text-soft">Tap a colour to add that item</p>
+            <label className="mb-3 inline-flex min-h-11 cursor-pointer items-center gap-2 text-[15px] font-semibold">
+              <input type="checkbox" checked={isNew} onChange={e => setIsNew(e.target.checked)} className="h-5 w-5 accent-[var(--sage-deep)]" />
+              Brand new (first few washes)
+            </label>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {[...COMMON, ...(showMore ? MORE : [])].map(t => (
+                <li key={t} className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-line bg-paper py-1.5 pl-3 pr-1.5">
+                  <span className="min-w-0 text-[15px] font-semibold leading-tight">{GARMENTS[t].label}</span>
+                  <span className="flex shrink-0">
+                    {COLORS.map(c => (
+                      <button key={c} onClick={() => add(t, c)} aria-label={`Add ${COLOR_LABELS[c].toLowerCase()} ${GARMENTS[t].short}`} title={COLOR_LABELS[c]}
+                        className="grid h-10 w-9 place-items-center rounded-full transition hover:bg-cream active:scale-90">
+                        <span className="h-6 w-6 rounded-full border-2" style={{ background: SWATCH[c].fill, borderColor: SWATCH[c].stroke }} />
+                      </button>
+                    ))}
+                  </span>
+                </li>
               ))}
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line bg-paper px-4 text-[15px] font-semibold">
-                <input type="checkbox" checked={isNew} onChange={e => setIsNew(e.target.checked)} className="h-4 w-4 accent-[var(--sage-deep)]" />
-                New (first few washes)
-              </label>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <p className="mb-2 text-sm font-semibold text-soft">2 · Tap to add to the drum</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {TYPES.map(t => (
-                <button key={t} onClick={() => add(t)}
-                  className="min-h-12 rounded-xl border-[1.5px] border-line bg-paper px-3 py-2 text-left text-[15px] font-semibold transition hover:border-sage-deep active:scale-[.98]">
-                  {GARMENTS[t].label}
-                  <span className="block text-xs font-normal text-soft">{GARMENTS[t].fabric}</span>
-                </button>
-              ))}
+            </ul>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-soft">
+              <span className="flex flex-wrap gap-x-3">{COLORS.map(c => <span key={c} className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-full border" style={{ background: SWATCH[c].fill, borderColor: SWATCH[c].stroke }} />{COLOR_LABELS[c]}</span>)}</span>
+              <button onClick={() => setShowMore(!showMore)} className="min-h-11 px-2 font-semibold text-denim">{showMore ? "Fewer clothes" : `More clothes (${MORE.length})`}</button>
             </div>
           </div>
         </div>
@@ -106,7 +105,7 @@ export default function Home() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button onClick={analyze} disabled={!items.length || spinning}
               className="min-h-12 flex-1 whitespace-nowrap rounded-full bg-ink px-6 text-[16px] font-bold text-cream transition disabled:opacity-40">
-              {spinning ? "Analyzing…" : "Analyze my load"}
+              {spinning ? "Analyzing…" : items.length ? `Analyze ${items.length} item${items.length > 1 ? "s" : ""}` : "Analyze my load"}
             </button>
             {!items.length
               ? <button onClick={loadSample} className="min-h-12 rounded-full border-[1.5px] border-line bg-paper px-5 font-semibold">Try a sample pile</button>
@@ -114,6 +113,15 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {items.length > 0 && !plan && (
+        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur lg:hidden" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+          <span className="text-sm font-semibold text-soft">{items.length} in the drum{flagged.size > 0 ? " · needs splitting" : ""}</span>
+          <button onClick={analyze} disabled={spinning} className="ml-auto min-h-12 rounded-full bg-ink px-6 font-bold text-cream disabled:opacity-40">
+            {spinning ? "Analyzing…" : "Analyze"}
+          </button>
+        </div>
+      )}
 
       <section id="plan" className="bg-paper">
         {plan && <Results plan={plan} byId={byId} />}
@@ -133,15 +141,10 @@ function Results({ plan, byId }: { plan: LoadPlan; byId: Map<string, LoadItem> }
       <h2 className="text-[clamp(28px,3.4vw,38px)] font-extrabold leading-tight">
         {plan.groups.length === 1 ? "All good to wash together." : `Split this into ${plan.groups.length} loads.`}
       </h2>
-      {splits.length > 0 && (
-        <details className="mt-3 max-w-[70ch] text-[15px]">
-          <summary className="cursor-pointer font-semibold text-denim">Why these were split ({splits.length})</summary>
-          <ul className="mt-2 list-disc pl-5 text-soft">{splits.map((c, n) => <li key={n}>{c.message}</li>)}</ul>
-        </details>
-      )}
+      <p className="mt-2 max-w-[60ch] text-[16px] text-soft">{plan.groups.length === 1 ? "One machine, one set of settings." : "Run each load on its own, with the settings on its card."}</p>
       {plan.excluded.map(e => <p key={e.itemId} className="mt-3 rounded-xl border-l-4 border-terra bg-cream p-3">{e.reason}</p>)}
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        {plan.groups.map((g, n) => <GroupCard key={g.id} g={g} n={n + 1} byId={byId} />)}
+        {plan.groups.map((g, n) => <GroupCard key={g.id} g={g} n={n + 1} byId={byId} splits={splits} />)}
       </div>
     </div>
   );
@@ -151,14 +154,22 @@ function Setting({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return <div className="rounded-xl bg-cream px-3 py-2"><span className="block text-xs font-semibold text-soft">{k}</span><span className="text-[19px] font-extrabold">{v}</span>{sub && <span className="block text-xs text-soft">{sub}</span>}</div>;
 }
 
-function GroupCard({ g, n, byId }: { g: WashGroup; n: number; byId: Map<string, LoadItem> }) {
+function GroupCard({ g, n, byId, splits }: { g: WashGroup; n: number; byId: Map<string, LoadItem>; splits: Conflict[] }) {
   const name = (id: string) => cap(describe(byId.get(id)!));
+  const dry = g.dryer.setting
+    ? `${cap(g.dryer.setting)} dryer${g.dryer.hangItemIds.length + g.dryer.flatItemIds.length ? " (some items hang)" : ""}`
+    : g.dryer.flatItemIds.length && !g.dryer.hangItemIds.length ? "Lay flat to dry" : "Hang to dry";
+  const summary = `${cap(g.temp)} water · ${cycleName(g.cycle)}${g.cycle === "handWash" ? "" : " cycle"} · ${dry}`;
+  const apart = [...new Set(splits.filter(c => g.itemIds.includes(c.a) !== g.itemIds.includes(c.b)).map(c => c.kind))];
+  const apartText: Record<string, string> = { dye: "dark dye could run onto lighter clothes", lint: "towel lint sticks to fleece and gym clothes", abrasion: "heavy denim scuffs prints and delicates", handWash: "hand-wash items can't go in the machine", temperature: "they need different water temperatures" };
   return (
     <article className="rounded-2xl border-[1.5px] border-line bg-cream/40 p-5">
       <header className="flex items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-sage font-extrabold text-[#171A19]">{n}</span>
         <div><h3 className="text-xl font-extrabold">{g.title}</h3><p className="text-sm text-soft">{g.loadSize} load · {g.itemIds.length} item{g.itemIds.length > 1 ? "s" : ""}{g.confidence === "estimated" && " · estimated from garment type"}</p></div>
       </header>
+      <p className="mt-3 rounded-xl bg-sage/40 px-3 py-2.5 text-[17px] font-bold leading-snug">{summary}</p>
+      {apart.length > 0 && <p className="mt-2 text-sm text-soft"><b>Kept separate because</b> {apart.map(k => apartText[k]).join("; ")}.</p>}
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {g.itemIds.map(id => <li key={id} className="flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-sm font-semibold"><span className="h-2.5 w-2.5 rounded-full border" style={{ background: SWATCH[byId.get(id)!.color].fill, borderColor: SWATCH[byId.get(id)!.color].stroke }} />{name(id)}</li>)}
       </ul>
