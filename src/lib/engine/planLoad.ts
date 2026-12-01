@@ -41,6 +41,8 @@ export interface WashGroup {
   dryer: { setting: Exclude<Dry, "hang" | "flat"> | null; dryerItemIds: string[]; hangItemIds: string[]; flatItemIds: string[] };
   warnings: string[];
   reasons: Reason[];
+  /** Every setting is an estimate from garment type until a care label is scanned (§09). */
+  confidence: "estimated" | "label";
 }
 
 export interface LoadPlan {
@@ -55,7 +57,7 @@ export const DRUM_CAPACITY = 24;
 const BLEEDERS: Color[] = ["dark", "bright", "denim"];
 const RECEIVERS: Color[] = ["white", "light"];
 
-interface Effective {
+export interface Effective {
   item: LoadItem;
   name: string;
   maxTemp: Temp;
@@ -74,7 +76,8 @@ export function describe(item: LoadItem): string {
   return `${item.isNew ? "new " : ""}${color}${g.short}`;
 }
 
-function effective(item: LoadItem): Effective {
+/** The limits one garment brings to a load, after its care label and colour are applied. */
+export function effective(item: LoadItem): Effective {
   const g = GARMENTS[item.type];
   let maxTemp: Temp = g.maxTemp;
   let maxDry: Dry = g.maxDry;
@@ -127,6 +130,9 @@ function pairConflict(x: Effective, y: Effective): Conflict | null {
   if (gx.lint === "sheds" && gy.lint === "attracts")
     return { kind: "lint", severity: "separate", a, b, message: `The ${x.name} sheds lint that sticks to the ${y.name}.` };
 
+  if (gx.abrasive && gy.print)
+    return { kind: "abrasion", severity: "separate", a, b, message: `The ${x.name}'s heavy fabric and rivets can scuff and crack the print on the ${y.name}.` };
+
   if (gx.abrasive && (y.cycle === "delicate" || gy.meshBag))
     return {
       kind: "abrasion", severity: gy.meshBag ? "caution" : "separate", a, b,
@@ -172,7 +178,7 @@ export function planLoad(items: LoadItem[]): LoadPlan {
 
 function groupTitle(items: LoadItem[], cycle: Cycle): string {
   if (cycle === "handWash") return "Hand wash";
-  if (cycle === "delicate") return "Delicates";
+  if (items.length === 1) return `${describe(items[0])[0].toUpperCase()}${describe(items[0]).slice(1)} on its own`;
   const types = new Set(items.map(i => i.type));
   if ([...types].every(t => t === "towel")) return "Towels";
   if ([...types].every(t => t === "towel" || t === "sheets")) return "Towels & bedding";
@@ -180,6 +186,7 @@ function groupTitle(items: LoadItem[], cycle: Cycle): string {
   if ([...colors].every(c => c === "white")) return "Whites";
   if ([...colors].every(c => RECEIVERS.includes(c))) return "Lights";
   if ([...colors].every(c => BLEEDERS.includes(c))) return "Darks & colours";
+  if (items.every(i => GARMENTS[i.type].cycle === "delicate")) return "Delicates";
   return "Mixed colours";
 }
 
@@ -212,9 +219,9 @@ function buildGroup(items: LoadItem[], n: number, conflicts: Conflict[]): WashGr
   const loadSize = weight <= 8 ? "Small" : weight <= 16 ? "Medium" : "Large";
   const heavy = items.some(i => i.heavySoil);
   const detergent = cycle === "handWash"
-    ? "About a teaspoon of gentle or wool detergent in a sink of cool water"
-    : `${loadSize === "Large" && heavy ? "2 pods" : "1 pod"}, or liquid to ${{ Small: "just under line 1", Medium: "line 1", Large: "line 2" }[loadSize]}${heavy && loadSize !== "Large" ? " (one line higher for very dirty clothes)" : ""}`;
-  if (cycle !== "handWash") reasons.push({ setting: detergent, why: "More soap doesn't clean better. Extra soap doesn't rinse out, and it leaves clothes stiff and dull. Put pods in the drum before the clothes." });
+    ? "A wool or delicate detergent, dosed as its label says for hand washing"
+    : `Dose from your detergent's label for a ${loadSize.toLowerCase()}${heavy ? ", heavily soiled" : ""} load`;
+  reasons.push({ setting: "Detergent amount", why: "The right dose depends on the product, your machine and your water, so the chart on the bottle is the only accurate number. More soap doesn't clean better: it leaves residue that makes clothes stiff and dull. If you use pods, put them in the drum before the clothes." });
 
   const noSoftener = items.some(i => g(i).noSoftener);
   if (noSoftener) reasons.push({ setting: "No fabric softener", why: "Softener coats towels and activewear, so they stop absorbing and wicking." });
@@ -225,7 +232,7 @@ function buildGroup(items: LoadItem[], n: number, conflicts: Conflict[]): WashGr
   const mesh = items.filter(i => g(i).meshBag);
   if (mesh.length) prep.push(`Mesh bag, hooks fastened: ${uniq(mesh.map(describe)).join(", ")}`);
   if (items.some(i => g(i).abrasive)) prep.push("Zip zippers and button buttons");
-  if (heavy) prep.push("Pre-treat stains before washing");
+  if (heavy) prep.push("Pre-treat stains, and don't machine-dry anything until the stain is gone");
 
   const dryerEff = eff.filter(e => !["hang", "flat"].includes(e.maxDry));
   const setting = dryerEff.length ? (minOf(DRY_ORDER, dryerEff.map(e => e.maxDry)) as WashGroup["dryer"]["setting"]) : null;
@@ -238,7 +245,7 @@ function buildGroup(items: LoadItem[], n: number, conflicts: Conflict[]): WashGr
   if (setting) {
     const lim = dryerEff.find(e => e.maxDry === setting)!;
     const hotter = dryerEff.some(e => idx(DRY_ORDER, e.maxDry) > idx(DRY_ORDER, setting));
-    reasons.push({ setting: `Dryer on ${setting}`, why: `${hotter ? `The ${lim.name} sets the limit, so thicker items may need an extra 10–15 minutes. ` : ""}High heat is the main cause of shrinking, saggy elastic and cracked prints.` });
+    reasons.push({ setting: `Dryer on ${setting}, only if every label allows tumble drying`, why: `${hotter ? `The ${lim.name} sets the limit, so thicker items may need an extra 10–15 minutes. ` : ""}High heat is the main cause of shrinking, saggy elastic and cracked prints. A "do not tumble dry" symbol means no dryer at all, not even air fluff.` });
   }
   if (dryer.hangItemIds.length || dryer.flatItemIds.length)
     reasons.push({ setting: "Keep some items out of the dryer", why: "Elastic, wool and knits get damaged by dryer heat. Hang them, or lay knits flat so they keep their shape." });
@@ -249,11 +256,12 @@ function buildGroup(items: LoadItem[], n: number, conflicts: Conflict[]): WashGr
   if (tempC.length) {
     const name = (id: string) => eff.find(e => e.item.id === id)!.name;
     const hot = uniq(tempC.map(c => name(c.a))), cold = uniq(tempC.map(c => name(c.b)));
-    warnings.push(`The ${list(hot)} would get cleaner in hot water, but the ${list(cold)} ${cold.length > 1 ? "need" : "needs"} cold, so this load runs cold. For a deeper clean, wash the ${list(hot)} on their own.`);
+    warnings.push(`The ${list(hot)} would get cleaner in hot water, but the ${list(cold)} ${cold.length > 1 ? "need" : "needs"} cold, so this load runs cold. For a deeper clean, wash the ${list(hot)} separately.`);
   }
+  if (temp === "hot") warnings.push("Only use hot if every care label in this load allows it. Otherwise use warm.");
   if (weight > DRUM_CAPACITY * 0.9) warnings.push("This drum is nearly full. Clothes need room to move to get clean.");
 
-  return { id: `g${n + 1}`, title: groupTitle(items, cycle), itemIds: ids, temp, cycle, spin, loadSize, detergent, noSoftener, prep, dryer, warnings, reasons };
+  return { id: `g${n + 1}`, title: groupTitle(items, cycle), itemIds: ids, temp, cycle, spin, loadSize, detergent, noSoftener, prep, dryer, warnings, reasons, confidence: items.every(i => i.label) ? "label" : "estimated" };
 }
 
 export function cycleName(c: Cycle): string {

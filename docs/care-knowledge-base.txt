@@ -1,0 +1,620 @@
+Master clothing care knowledge base
+
+Brand catalog • textile care • laundry decision engine • implementation
+specification
+
+Version 1.0 | November 2026
+
+Scope and safety
+
+This is a development seed reference, not a verified product-level
+database. No universal brand temperature exists. Individual care labels
+and exact product instructions govern. All generic settings below are
+conservative estimates for washable garments, not guarantees. If the
+label is missing or conflicting, request clarification; do not invent
+permission to wash or tumble dry.
+
+Contents
+
+01 Brand catalog
+02 Fibre care
+03 Fabric constructions and technical materials
+04 Garment care
+05 Brand collection profiles
+06 Temperatures, cycles and drying
+07 Colours, features and load compatibility
+08 Detergents, stains and care symbols
+09 Data model, decision logic and validation
+10 Source and expansion strategy
+
+01 / Brand catalog
+
+Sportswear
+
+Nike, Adidas, Puma, Under Armour, Reebok, New Balance, ASICS, Fila,
+Champion, Jordan, Converse, Vans, Skechers, Mizuno, Umbro, Kappa,
+Castore, Diadora, Lotto, On, Hoka, Brooks, Saucony
+
+Fitness
+
+Gymshark, Alphalete, YoungLA, Lululemon, Alo Yoga, Vuori, Fabletics,
+AYBL, Ryderwear, Darc Sport, RAWGEAR, Vanquish Fitness, NVGTN, Oner
+Active, Echt, Ten Thousand, 2XU, Rhone, Gymreapers
+
+Everyday
+
+Zara, H&M, Uniqlo, GAP, Old Navy, Mango, Forever 21, Primark, Cotton On,
+American Eagle, Hollister, Abercrombie & Fitch, Express, Urban
+Outfitters, PacSun, ASOS, Boohoo, SHEIN, Bershka, Pull&Bear,
+Stradivarius, COS, ARKET, Everlane, Muji
+
+Premium
+
+Ralph Lauren, Polo Ralph Lauren, Tommy Hilfiger, Calvin Klein, Lacoste,
+Hugo Boss, Michael Kors, Armani Exchange, Emporio Armani, Guess, Diesel,
+GANT, Nautica, Ted Baker, Superdry, AllSaints, Fred Perry, Ben Sherman,
+Brooks Brothers, J.Crew
+
+Streetwear
+
+Fear of God, Essentials, Supreme, Stüssy, BAPE, Off-White, Palace, Kith,
+Represent, Corteiz, Anti Social Social Club, Billionaire Boys Club,
+Human Made, Rhude, Palm Angels, Denim Tears, Cactus Plant Flea Market,
+Broken Planet, Trapstar, A-COLD-WALL, Awake NY, HUF, Obey, Carhartt WIP
+
+Luxury
+
+Gucci, Louis Vuitton, Prada, Dior, Chanel, Hermès, Versace, Balenciaga,
+Burberry, Saint Laurent, Givenchy, Fendi, Valentino, Bottega Veneta,
+Celine, Loewe, Moncler, Stone Island, Thom Browne, Alexander McQueen,
+Brunello Cucinelli, Loro Piana, Dolce & Gabbana, Ferragamo, Tom Ford,
+Maison Margiela, Kenzo, Moschino, Rick Owens, AMIRI, Zegna, Lanvin, Miu
+Miu
+
+Denim
+
+Levi's, Wrangler, Lee, True Religion, G-Star RAW, Nudie Jeans, AG Jeans,
+7 For All Mankind, Citizens of Humanity, Madewell, Mavi, Pepe Jeans,
+Replay, Edwin, A.P.C., Ksubi
+
+Outdoor
+
+The North Face, Patagonia, Columbia, Arc'teryx, REI Co-op, Mountain
+Hardwear, Mammut, Salomon, Helly Hansen, Fjällräven, Outdoor Research,
+Marmot, Rab, Black Diamond, Eddie Bauer, L.L.Bean, Cotopaxi, Mountain
+Equipment, Canada Goose
+
+01 / Brand catalog (continued)
+
+Formal
+
+SuitSupply, Men’s Wearhouse, Jos. A. Bank, Charles Tyrwhitt, Indochino,
+Canali, Brioni, Kiton, Paul Smith, Reiss, Theory, Bonobos, Allen Solly,
+Van Heusen, Louis Philippe, Peter England, Raymond
+
+Indian fashion
+
+Rare Rabbit, Rareism, Snitch, The Souled Store, Bewakoof, Urban Monkey,
+WROGN, HRX, Roadster, Highlander, Campus Sutra, Mufti, Killer, Flying
+Machine, Spykar, Indian Terrain, Blackberrys, Andamen, The Bear House,
+Westside, Zudio, Pantaloons, Max Fashion, Fabindia, Biba, Manyavar,
+Soch, W, Nicobar
+
+Underwear
+
+Jockey, Hanes, Fruit of the Loom, SAXX, Tommy John, MeUndies, Pair of
+Thieves, Bonds, SKIMS, Victoria’s Secret, Aerie, Intimissimi, Sloggi,
+Duluth Trading
+
+Loungewear
+
+Comfrt, Cozy Earth, Pangaia, Madhappy, Entire Studios, Cuts Clothing,
+BYLT Basics, True Classic, Fresh Clean Threads, Colorful Standard, Los
+Angeles Apparel, American Giant, Comfort Colors, Gildan, Bella+Canvas
+
+Workwear
+
+Carhartt, Dickies, Red Kap, Timberland, Caterpillar, Ben Davis, Walls,
+Ariat, Dovetail Workwear
+
+Sustainable
+
+Reformation, People Tree, Tentree, Pact, Organic Basics, Armedangels,
+Thought, Finisterre, Kotn, Eileen Fisher
+
+Fashion
+
+Aritzia, Princess Polly, Free People, Anthropologie, Fashion Nova,
+PrettyLittleThing, White Fox, Meshki, Lulus, Revolve, Sézane, & Other
+Stories
+
+Swimwear
+
+Speedo, Arena, TYR, Quiksilver, Billabong, Rip Curl, Roxy, O’Neill,
+Vilebrequin, Hurley
+
+Private labels
+
+Kirkland Signature, Amazon Essentials, Goodfellow & Co, All in Motion,
+George, Faded Glory, Time and Tru, Athletic Works, Wild Fable
+
+Catalog entries are discovery labels, not care certifications. Support
+aliases, custom brands, unknown brands, vintage, thrifted, university
+and custom merchandise. Deduplicate parent brands and collections
+without losing search aliases.
+
+02 / Fibre care
+
+All temperatures are suggested starting points, subject to the label.
+Cold = approximately 20–30°C. Air drying must also follow label
+restrictions.
+
+  -----------------------------------------------------------------------
+  Fibre                   Wash / cycle            Dry / risk
+  ----------------------- ----------------------- -----------------------
+  Cotton, organic cotton  20–40°C / normal or     Low if permitted;
+                          gentle                  shrinkage
+
+  Pima, Supima, Egyptian  20–30°C / gentle        Low or air; shrinkage
+  cotton                                          
+
+  Linen, hemp, ramie      20–30°C / gentle        Air; creasing and
+                                                  shrinkage
+
+  Jute                    Label or specialist     Air if appropriate;
+                                                  distortion
+
+  Silk, mulberry silk     Cold / hand only if     Shade dry; water marks
+                          permitted               
+
+  Wool, merino, lambswool Cold / approved wool    Flat; felting
+                          cycle                   
+
+  Cashmere, alpaca,       Cold / hand if          Flat; stretching and
+  mohair, angora          permitted               felting
+
+  Camel hair              Label / specialist      No tumble by default
+
+  Polyester, recycled     20–30°C / gentle or     Low or air; heat damage
+  polyester               normal                  
+
+  Nylon, polyamide        20–30°C / gentle        Low or air; heat damage
+
+  Elastane, spandex,      Cold / gentle           Air; elastic breakdown
+  Lycra                                           
+
+  Acrylic                 Cold / gentle           Flat or low if
+                                                  permitted; pilling
+
+  Microfiber              20–40°C / gentle        Low or air; no softener
+
+  Polypropylene,          Cold / gentle if        Air; heat sensitivity
+  modacrylic              washable                
+
+  Polyurethane, neoprene  Label-specific / gentle Air; coating damage
+                          if washable             
+
+  Rayon, viscose          Cold / gentle or hand   Flat or air; distortion
+                          if permitted            
+
+  Modal, micromodal       20–30°C / gentle        Air or low if permitted
+
+  Lyocell, TENCEL Lyocell 20–30°C / gentle        Air or low if permitted
+
+  Bamboo viscose          20–30°C / gentle        Air or low if permitted
+
+  Acetate, triacetate,    Label-specific /        Air if permitted
+  cupro                   delicate if washable    
+  -----------------------------------------------------------------------
+
+03 / Constructions and technical materials
+
+  -----------------------------------------------------------------------
+  Material                Wash default            Dry / special care
+  ----------------------- ----------------------- -----------------------
+  Denim, raw, selvedge,   Cold / gentle           Air; inside out;
+  stretch                                         separate new indigo
+
+  Cotton-polyester blends Cold / normal or gentle Low if permitted
+
+  Cotton-elastane,        Cold / gentle           Air; protect stretch
+  poly-elastane                                   
+
+  French terry, brushed   Cold / gentle           Low or air; inside out
+  fleece                                          
+
+  Polar fleece, sherpa    Cold / gentle           Air or approved low; no
+                                                  softener
+
+  Jersey, ribbed knit     Cold / gentle           Flat for fragile knits
+
+  Corduroy, flannel       Cold / gentle           Low or air; inside out
+
+  Chino twill, Oxford,    Cold / normal or gentle Low or hang; fibre
+  poplin                                          dependent
+
+  Satin, velvet, velour   Fibre and label         Protect surface and
+                          specific                pile
+
+  Lace, mesh, chiffon     Cold / delicate if      Air; mesh bag where
+                          washable                suitable
+
+  Canvas, seersucker      Cold / gentle           Air or approved low
+
+  Terry cloth             Warm if permitted /     Approved low–medium
+                          normal                  
+
+  GORE-TEX, waterproof    Exact product           Approved heat may
+  coatings                instructions            restore DWR
+
+  Dri-FIT, AEROREADY,     Cold / gentle fallback  Air or approved low
+  HEAT.RDY                                        
+
+  HeatGear, ColdGear,     Cold / gentle fallback  Air preferred
+  Nulu, Luon                                      
+
+  Down insulation         Approved gentle wash /  Approved low tumble;
+                          down wash               dry fully
+
+  Synthetic insulation    Label-specific gentle   Approved low or air
+                          wash                    
+
+  Leather, suede, genuine Specialist care         No household tumble
+  fur                                             
+
+  Faux leather, vegan     Material-specific       Air if permitted
+  leather                 surface care            
+
+  Faux fur, sequins,      Label-specific gentle   Air preferred
+  embroidery              care                    
+  -----------------------------------------------------------------------
+
+04 / Garment care
+
+  -----------------------------------------------------------------------
+  Garment group           Wash default            Dry default
+  ----------------------- ----------------------- -----------------------
+  Regular tees, polos     Cold / normal or gentle Low if permitted
+
+  Graphic, oversized,     Cold / gentle; inside   Air or approved low
+  vintage tees            out                     
+
+  Hoodies, sweatshirts,   Cold / normal or gentle Low or air
+  sweatpants, joggers                             
+
+  Gym shirts, shorts,     Cold / gentle or        Air or approved low
+  jerseys                 activewear              
+
+  Compression wear,       Cold / gentle           Air
+  leggings, sports bras                           
+
+  Jeans, cargo pants,     Cold / normal or gentle Air or approved low
+  chinos                                          
+
+  Formal shirts           Cold–warm / gentle      Hang or approved low
+
+  Formal trousers, suits, Label / professional    No tumble by default
+  blazers                 care as needed          
+
+  Sweaters, cardigans,    Cold / fibre-specific   Flat
+  beanies                                         
+
+  Puffers, windbreakers,  Exact label / technical Insulation or coating
+  rain jackets            care                    specific
+
+  Cotton underwear,       Cold–warm / normal      Approved low–medium
+  cotton socks                                    
+
+  Performance underwear,  Cold / gentle or wool   Air
+  wool socks                                      
+
+  Bath towels, hand       Warm–hot only if        Approved medium
+  towels                  permitted               
+
+  Microfiber towels       Cold–warm / gentle      Low or air
+
+  Sheets, pillowcases     Warm if permitted /     Approved low–medium
+                          normal                  
+
+  Comforters, blankets,   Label / bulky or gentle Material specific
+  curtains                                        
+
+  Swimwear                Cold rinse / hand if    Shade air dry
+                          permitted               
+
+  Caps, scarves, ties     Label-specific          Air or specialist care
+
+  Sarees, kurtas,         Material and label      Shade dry if permitted
+  traditional wear        specific                
+
+  Sneakers                Manufacturer-specific   Air if permitted
+                          hand cleaning           
+  -----------------------------------------------------------------------
+
+05 / Brand collection profiles
+
+These are unverified fallback profiles for the named garment category
+only. Do not apply them to all products from the brand.
+
+  -----------------------------------------------------------------------
+  Brand / collection      Garment                 Fallback
+  ----------------------- ----------------------- -----------------------
+  Nike Dri-FIT, Adidas    Gym wear                Cold gentle; air or
+  performance                                     approved low
+
+  Under Armour, Gymshark  Stretch activewear      Cold gentle; air
+
+  YoungLA, Supreme,       Graphic tees            Cold inside out; air or
+  Stüssy                                          approved low
+
+  Essentials, Fear of     Heavy cotton sweats     Cold gentle; air or
+  God, Comfrt                                     approved low
+
+  Zara, H&M               Everyday cotton         Cold; approved low
+
+  Uniqlo AIRism, HEATTECH Technical basics        Cold gentle; air
+                                                  preferred
+
+  Ralph Lauren, Lacoste   Cotton polos            Cold gentle; air or
+                                                  approved low
+
+  Tommy Hilfiger          Cotton clothing         Cold; approved low
+
+  Calvin Klein, Jockey    Underwear               Fibre-specific; avoid
+                                                  high heat for stretch
+
+  Lululemon, Alo Yoga     Stretch activewear      Cold gentle; air
+
+  Levi’s, Wrangler        Denim                   Cold inside out; air
+
+  Rare Rabbit, Snitch     Casual shirts           Cold gentle; air or
+                                                  approved low
+
+  Michael Kors            Premium clothing        Label-specific
+
+  North Face, Patagonia,  Technical outerwear     Exact product
+  Arc’teryx                                       instructions
+
+  Canada Goose, Moncler   Insulated parkas        Exact product
+                                                  instructions
+
+  Gucci, Prada, Louis     Luxury garments         Exact label; specialist
+  Vuitton                                         as needed
+
+  Carhartt                Workwear                Exact label;
+                                                  finish-specific
+  -----------------------------------------------------------------------
+
+06 / Temperature, cycles and drying
+
+  -----------------------------------------------------------------------
+  Water reference         Fahrenheit              Use if label permits
+  ----------------------- ----------------------- -----------------------
+  20°C                    68°F                    Cold, sensitive colours
+
+  30°C                    86°F                    Cool, everyday garments
+
+  40°C                    104°F                   Warm, durable washable
+                                                  garments
+
+  50°C                    122°F                   Special approved
+                                                  textiles
+
+  60°C                    140°F                   Approved towels and
+                                                  bedding
+
+  70°C                    158°F                   Special heat-tolerant
+                                                  textiles
+
+  95°C                    203°F                   Specifically approved
+                                                  textiles only
+  -----------------------------------------------------------------------
+
+Machine cold/warm/hot settings are not standardized exact temperatures.
+Never equate a label maximum with a required temperature. Tap cold
+varies by season and location.
+
+Washer cycles
+
+Normal/cotton: durable everyday wear. Colours: compatible dyed garments.
+Whites/heavy duty: approved durable loads. Delicate: reduced agitation.
+Hand wash/wool: only when machine treatment is permitted.
+Activewear/synthetics/permanent press: compatible fabrics. Quick wash:
+small lightly soiled loads. Bulky/bedding/towels: approved large items.
+Sanitize/steam: only explicitly compatible items. Eco: machine-specific.
+Prewash, rinse and spin, drain and spin: supporting operations.
+
+Dryer settings
+
+No heat/air fluff, extra low, low, medium and high are machine-specific.
+High heat is never a default. Hang dry for suitable woven garments, flat
+dry for fragile knits, shade dry for sensitive colours. Do not tumble
+dry means no tumble cycle, including air fluff. A label permitting
+tumble drying does not require it.
+
+07 / Colours, features and mixed loads
+
+  -----------------------------------------------------------------------
+  Condition                           Rule
+  ----------------------------------- -----------------------------------
+  Black, navy, dark grey              Cold; similar dark colours; inside
+                                      out when suitable
+
+  White, cream, beige, pastels        Separate from dark or bleeding
+                                      garments
+
+  Red, burgundy, neon, new indigo     Separate initially; cold does not
+                                      guarantee no bleeding
+
+  Sage, pink, multicolour, tie-dye    Group by shade and confirmed
+                                      colourfastness
+
+  Screen, puff, vinyl, heat-transfer  Cold inside out; avoid high heat
+  prints                              and direct ironing
+
+  Embroidery, rhinestones, sequins    Gentle if approved; protect
+                                      embellishments
+
+  Zippers, Velcro, drawstrings        Secure as appropriate; prevent
+                                      snagging
+
+  Elastic, reflective logos, bonded   Avoid excessive heat
+  seams                               
+
+  Waterproof coatings                 Use approved detergent; avoid
+                                      softener
+
+  Shoulder pads, pleats, structured   Label or specialist care
+  garments                            
+
+  Garment-dyed, acid-washed,          Cold; separate new dye-sensitive
+  stonewashed                         items
+
+  Preshrunk cotton, vintage fabric    Shrinkage still possible; minimize
+                                      heat and agitation
+  -----------------------------------------------------------------------
+
+Mixed-load decisions
+
+Generally compatible: colourfast black cotton tees and black sweats;
+similar hoodies and sweatpants. Conditional: sage and grey sweats if
+colourfast and compatible. Separate: white tees and new red hoodies; new
+indigo and whites; wool and regular cotton; silk and denim; gym wear and
+lint-producing towels; microfiber and cotton towels; graphic tees and
+heavy jeans; suits and regular laundry; new black and cream garments.
+Re-evaluate drying separately after washing.
+
+08 / Detergents, stains and symbols
+
+Detergent types: liquid, powder, pods, sheets, HE, concentrated,
+colour-protecting, dark-clothing, sensitive-skin, fragrance-free,
+enzyme, activewear, wool/cashmere, silk-safe, down wash and technical
+wash. Additives: oxygen bleach, chlorine bleach, softener, scent beads,
+dryer sheets, dryer balls, stain removers and sanitizers. Dose by
+product label, machine type, load, soil and water hardness. Never invent
+millilitres or pod counts. Avoid softener on performance fabrics,
+microfiber and technical coatings unless expressly allowed. Never mix
+chlorine bleach with ammonia, acids or other cleaners.
+
+Stain triage
+
+Blood and protein: cold water initially; avoid heat. Oil and grease:
+approved detergent pretreatment. Mud: remove loose soil before washing.
+Coffee, tea, wine, ink, makeup and dye transfer: use fabric-compatible
+stain treatment; test inconspicuous area. Do not tumble dry until stain
+is removed. Delicate or dry-clean-only items require label-specific or
+professional treatment.
+
+Care symbol coverage
+
+Washing: maximum temperature, normal/mild/very mild, hand wash,
+prohibited. Bleaching: any permitted bleach, non-chlorine only,
+prohibited. Tumble drying: permitted heat levels, no heat where
+applicable, prohibited. Natural drying: line, flat, drip and shade.
+Ironing: temperature levels, steam restrictions and prohibited.
+Professional care: dry cleaning, wet cleaning, solvent restrictions and
+prohibited treatments. Distinguish US ASTM and ISO/GINETEX conventions;
+do not assume identical dot mappings. Confirm artwork licensing before
+commercial use.
+
+09 / Implementation specification
+
+Data model
+
+brands, brand_aliases, brand_collections, products (SKU, region,
+version), fabrics, fabric_blends (percentages), fabric_constructions,
+garment_types, garment_features, care_rules, care_symbols, colour_rules,
+detergents, washer_models, dryer_models, stains, load_compatibility,
+care_sources, user_wardrobe, wash_history, laundry_timers.
+
+Each care record should store source URL, retrieval date, exact product
+scope, evidence type, verification status, maximum wash temperature,
+allowed cycles, drying methods, bleach and ironing restrictions,
+confidence and review date. Use null for unknown; never convert unknown
+into allowed.
+
+Decision engine
+
+1. Read verified garment label and exact product guidance. If they
+conflict, stop and ask for clarification.
+2. Apply verified collection rules only within their scope.
+3. Infer conservative defaults from fibre blend, construction, colour
+and features; mark as estimated.
+4. Intersect allowed treatments across all garments; split incompatible
+loads.
+5. Map to actual machine settings without exceeding limits.
+6. Calculate detergent dose only from product directions and user
+inputs.
+7. Return settings, rationale, warnings, confidence and source. If no
+safe treatment can be established, ask for a label scan or professional
+advice.
+
+Example record (illustrative)
+
+Brand: Generic; garment: graphic hoodie; composition: 80% cotton / 20%
+polyester; colour: black; features: brushed fleece, print, elastic
+cuffs. Suggested wash: cold, gentle, inside out. Suggested dry: air; low
+only if permitted. Risk: shrinkage, fading, print damage. Verification:
+unverified fabric-based estimate; label not scanned.
+
+Validation tests
+
+Dry-clean-only item must never receive a machine wash recommendation.
+Do-not-tumble label blocks all tumble modes. New red plus white splits
+loads. Unknown label plus structured jacket triggers clarification. A
+30°C maximum blocks 40°C. Conflicting sources trigger review. Unknown
+detergent concentration blocks exact dosage. Mixed loads must satisfy
+every item’s restrictions.
+
+10 / Sources and expansion strategy
+
+Reference starting points for verification (not individually checked for
+this edition):
+
+GINETEX — https://www.ginetex.net/ — international textile care symbols
+and licensing.
+
+FTC — https://www.ftc.gov/ — US Care Labeling Rule and business
+guidance.
+
+ASTM International — https://www.astm.org/ — US care symbol standards,
+including D5489.
+
+Patagonia — https://www.patagonia.com/ — product care and repair
+guidance.
+
+Levi’s — https://www.levi.com/ — denim care guidance.
+
+GORE-TEX — https://www.gore-tex.com/ — technical garment care guidance.
+
+Exact manufacturer product pages, garment labels and washer/dryer
+manuals — primary evidence for specific recommendations.
+
+Proposed coverage targets
+
+  -----------------------------------------------------------------------
+  Dataset                 MVP                     Long term
+  ----------------------- ----------------------- -----------------------
+  Brands                  300+                    5,000+
+
+  Fabric profiles         80+                     250+
+
+  Garment categories      100+                    300+
+
+  Brand collections       100+                    2,000+
+
+  Verified product        500+                    100,000+
+  records                                         
+
+  Stain types             50+                     200+
+
+  Washer and dryer models 30+                     5,000+
+  (each)                                          
+
+  Detergent products      50+                     1,000+
+  -----------------------------------------------------------------------
+
+Targets are roadmap goals, not claims of current coverage. Build an
+ingestion and review pipeline, retain provenance, and periodically
+recheck product instructions. Support unknown brands from day one. Do
+not claim that every brand or SKU is covered.

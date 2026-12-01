@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { GARMENTS, GarmentType, Color, COLOR_LABELS } from "@/lib/engine/garments";
+import { GARMENTS, GarmentType, Color, COLOR_LABELS, TEMP_RANGE } from "@/lib/engine/garments";
 import { planLoad, findConflicts, describe, cycleName, LoadItem, LoadPlan, WashGroup } from "@/lib/engine/planLoad";
 import { Drum, SWATCH } from "@/components/Drum";
 import { Wordmark } from "@/components/Logo";
@@ -120,7 +120,7 @@ export default function Home() {
       </section>
 
       <footer className="mx-auto max-w-[1240px] px-[max(5vw,16px)] py-10 text-sm text-soft">
-        General guidance for typical washers and dryers. The care label inside your garment always wins. FABRIQ preview by Jashwanth Reddy Sude.
+        Settings are conservative estimates from garment type, not guarantees. Machine cold/warm/hot settings vary by brand, and the care label inside your garment always wins. FABRIQ preview by Jashwanth Reddy Sude.
       </footer>
     </main>
   );
@@ -147,8 +147,8 @@ function Results({ plan, byId }: { plan: LoadPlan; byId: Map<string, LoadItem> }
   );
 }
 
-function Setting({ k, v }: { k: string; v: string }) {
-  return <div className="rounded-xl bg-cream px-3 py-2"><span className="block text-xs font-semibold text-soft">{k}</span><span className="text-[19px] font-extrabold">{v}</span></div>;
+function Setting({ k, v, sub }: { k: string; v: string; sub?: string }) {
+  return <div className="rounded-xl bg-cream px-3 py-2"><span className="block text-xs font-semibold text-soft">{k}</span><span className="text-[19px] font-extrabold">{v}</span>{sub && <span className="block text-xs text-soft">{sub}</span>}</div>;
 }
 
 function GroupCard({ g, n, byId }: { g: WashGroup; n: number; byId: Map<string, LoadItem> }) {
@@ -157,17 +157,17 @@ function GroupCard({ g, n, byId }: { g: WashGroup; n: number; byId: Map<string, 
     <article className="rounded-2xl border-[1.5px] border-line bg-cream/40 p-5">
       <header className="flex items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-sage font-extrabold text-[#171A19]">{n}</span>
-        <div><h3 className="text-xl font-extrabold">{g.title}</h3><p className="text-sm text-soft">{g.loadSize} load · {g.itemIds.length} item{g.itemIds.length > 1 ? "s" : ""}</p></div>
+        <div><h3 className="text-xl font-extrabold">{g.title}</h3><p className="text-sm text-soft">{g.loadSize} load · {g.itemIds.length} item{g.itemIds.length > 1 ? "s" : ""}{g.confidence === "estimated" && " · estimated from garment type"}</p></div>
       </header>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {g.itemIds.map(id => <li key={id} className="flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-sm font-semibold"><span className="h-2.5 w-2.5 rounded-full border" style={{ background: SWATCH[byId.get(id)!.color].fill, borderColor: SWATCH[byId.get(id)!.color].stroke }} />{name(id)}</li>)}
       </ul>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Setting k="Water" v={cap(g.temp)} />
+        <Setting k="Water" v={cap(g.temp)} sub={TEMP_RANGE[g.temp]} />
         <Setting k="Cycle" v={cycleName(g.cycle)} />
         <Setting k="Spin" v={g.cycle === "handWash" ? "—" : g.spin} />
-        <Setting k="Dryer" v={g.dryer.setting ? cap(g.dryer.setting) : "None"} />
+        <Setting k="Dryer" v={g.dryer.setting ? cap(g.dryer.setting) : "Air dry"} sub={g.dryer.setting ? "if labels allow" : undefined} />
       </div>
       <p className="mt-3 text-[15px]"><b>Detergent:</b> {g.detergent}{g.noSoftener && <> · <b>no fabric softener</b></>}</p>
 
